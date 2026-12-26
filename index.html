@@ -84,6 +84,7 @@ aside{display:grid;gap:14px}
 @keyframes g6{0%,100%{transform:rotate(-7deg)}25%{transform:translateY(-8%)}50%{transform:rotate(7deg)}75%{transform:translateY(-8%)}}
 @keyframes pls{0%,100%{transform:none}35%{transform:scale(1.3)}}
 .res{outline:3px dashed #16121f;outline-offset:-4px}.hint{margin:0;color:inherit!important}#fx text{animation-delay:var(--dl,0ms);animation-fill-mode:both}
+#sure{width:min(400px,calc(100vw - 32px));padding:0;border:3px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}#sure::backdrop{background:#000a}#sure>*{margin:16px}#sure p{color:var(--mute)}
 </style>
 <script id="engine">
 // Engine: Feld 0 = a8 … 63 = h1. Figur = Typ(1-6) | 8 (Schwarz) | gewählte Kraft(0-3)*16
@@ -274,7 +275,7 @@ function lobby(){const L=$('net');L.hidden=opp!==3;document.body.classList.toggl
 const goJoin=()=>{const c=clean($('join').value);if(c.length<5){net.note='Der Code hat fünf Zeichen.';return lobby()}join(c)};
 $('net').onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='join')goJoin()};
 $('net').onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;const d=net.d;if(a!=='resign')net.sure=false;if(a!=='invite')net.said='';
- if(a==='host')host();else if(a==='join')goJoin();else if(a==='w'||a==='b')seat(a);else if(a==='retry')online();else if(a==='invite')invite();else if(a==='lobby'||a==='back')menu();
+ if(a==='host')host();else if(a==='join')goJoin();else if(a==='w'||a==='b')seat(a);else if(a==='retry')online();else if(a==='invite')invite();else if(a==='lobby')sure(running(),()=>menu());else if(a==='back')menu();
  else if(a==='drop'){const r=room(net.id);menu();r.remove().catch(()=>{})}
  else if(a==='resign'){if(!net.sure){net.sure=true;return lobby()}net.sure=false;save({end:myCol()?'b':'w'})}
  else if(a==='again')save({w:d.b,b:d.w,wn:d.bn,bn:d.wn,n:d.n+1,mv:null,end:''})};
@@ -301,6 +302,9 @@ function run(m,v){stopRun();const old=G.st[G.st.length-2]?.b;if(!old||document.h
  for(const a of list){const e=document.createElement('div');e.className='rn';e.innerHTML=`<div class="gt g${hops&&!a.rook?2:ty(a.v)}${a.cls||''}" style="--s:${Math.round(a.s)}ms">${FEET}${runPic(a.v)}</div>`;RL.append(e);e.animate(a.pts.map((p,i)=>({transform:tr(p),offset:a.ms?a.time[i]/a.ms:i})),{duration:a.ms,fill:'forwards'});if(a.ms<end)setTimeout(()=>e.firstChild?.classList.add('halt'),a.ms)}
  runMs=Math.round(end+(kills.length?200:60));$('fx').style.setProperty('--dl',Math.round(end*.7)+'ms');
  RUN={hide,t:setTimeout(()=>{RUN=null;RL.innerHTML='';for(const q of hide){const e=$('board').querySelector(`[data-i="${q}"]`);e?.classList.remove('hid');e?.querySelector('svg')?.animate([{transform:'scale(1.12,.86)'},{transform:'none'}],{duration:160})}},runMs)}}
+/* Sicherheitsabfrage: 0 = keine laufende Partie, 1 = am Gerät, 2 = online */
+const DG=document.createElement('dialog');DG.id='sure';document.body.append(DG);
+function sure(state,yes){if(!state)return yes();DG.innerHTML=`<h2>Bist du sicher?</h2><p>${state===2?'Deine Online-Partie läuft noch. Du kannst später zurückkehren, aber die anderen spielen vielleicht weiter.':'Deine laufende Partie geht dabei verloren.'}</p><div class="row"><button class="btn hot" value="1">Ja, verlassen</button><button class="btn" value="0" autofocus>Weiterspielen</button></div>`;DG.onclick=e=>{const b=e.target.closest('button');if(b||e.target===DG){DG.close();if(b?.value==='1')yes()}};DG.showModal()}
 /* Hinweis bei Schach: Wer kann noch retten? */
 function rescue(all,b,my){if(!my)return'<p class="hint"><strong>Schach, aber kein Matt.</strong> Es gibt noch einen Ausweg.</p>';const f=[...new Set(all.map(m=>m.f))];if(f.length>3)return'<p class="hint"><strong>Schach!</strong> Die markierten Figuren können noch retten.</p>';
  return`<p class="hint"><strong>Schach, aber kein Matt!</strong> Retten kann nur noch: ${f.map(q=>{const ms=all.filter(m=>m.f===q),t=ty(b[q]);return`${NAME[t]} auf ${sqn(q)}${ms.every(m=>m.w)?` mit der Superkraft ${POW[t][ms[0].w-1][0]}`:''}`}).join(', ')}.</p>`}
@@ -341,12 +345,14 @@ function choose(m){const a=$('ask'),n=G.mv.length,p=S().b[m.f],t=ty(p);
  a.innerHTML=`<h2>Treffer! Wähle eine Kraft</h2><div class="three">${POW[t].map(([k,x],i)=>`<button data-g="${i+1}">${piece(p&15|(i+1)<<4)}<span><strong>${i+1} ${k}</strong><br>${x}</span></button>`).join('')}</div><button class="undo">Doch nicht schlagen</button>`;
  a.hidden=false;a.onclick=e=>{const b=e.target.closest('[data-g]');if(!b&&!e.target.closest('.undo'))return;a.hidden=true;if(b&&G.mv.length===n&&!locked())play({...m,g:+b.dataset.g})};a.querySelector('button').focus({preventScroll:true})}
 $('info').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;const w=+b.dataset.w,s=S();if(G.demo&&lvl(s.b[sel])!==w){const n=s.b.slice();n[sel]=n[sel]&15|w<<4;G.st[G.st.length-1]={...s,b:n};pow=legal(S()).some(m=>m.f===sel&&m.w===w)?w:0}else pow=pow===w?0:w;draw();$('info').querySelector(`[data-w="${w}"]`)?.focus({preventScroll:true});const r=$('wrap').getBoundingClientRect();if(r.top<0)$('wrap').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
-$('new').onclick=()=>fresh();$('demo').onclick=demo;
+$('new').onclick=()=>sure(running(),()=>fresh());$('demo').onclick=()=>sure(running(),demo);
+const running=()=>!G.demo&&(opp===3?net.d?.b&&!net.d.end&&!over()&&myCol()>=0?2:0:G.mv.length&&!over()?1:0);
 $('undo').onclick=()=>{let n=opp&&S().s===0?2:1;while(n--&&G.st.length>1){G.st.pop();G.mv.pop();G.log.pop()}clear();busy=!!opp&&S().s===8&&!over();draw();if(busy)think()};
-$('opp').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=+b.dataset.v;if(v===opp&&v===3)return;const was=opp;opp=v;tick++;store.set('opp',v);
+$('opp').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=+b.dataset.v;if(v===opp)return;sure(running(),()=>setMode(v))};
+function setMode(v){const was=opp;opp=v;tick++;store.set('opp',v);
  if(v===3){fresh();online();return}
  if(was===3){net.try++;leave(false);lobby();fresh()}
- busy=!!opp&&S().s===8&&!over();clear();draw();if(busy)think()};
+ busy=false;fresh()}
 $('heroes').innerHTML=[1,2,3,4,5,6].map(t=>`<li><h3>${NAME[t]}</h3>${POW[t].map(([n,x],i)=>`<div>${piece(t|(i+1)<<4)}<p><strong>${i+1} ${n}</strong><br>${x}</p></div>`).join('')}</li>`).join('');
 const boot=d=>{if(d&&d.v===3){opp=d.opp;G={st:d.st.map(s=>({...s,b:Int8Array.from(s.b)})),mv:d.mv,log:d.log,demo:d.demo};busy=!!opp&&opp<3&&S().s===8&&!over();draw();if(busy)think()}else{opp=store.get('opp')==='3'||clean(location.hash.slice(1)).length===5?3:1;fresh()}
  if(opp===3){fresh();online()}};
