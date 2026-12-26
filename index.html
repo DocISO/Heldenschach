@@ -71,6 +71,20 @@ aside{display:grid;gap:14px}
 #heroes svg{width:56px;height:56px;background:#4db4e6;border-radius:6px}h3{margin:0;font:700 20px/1.2 Barlow,system-ui,sans-serif}#heroes p{color:var(--mute);font-size:15px;line-height:1.35}#heroes strong{color:var(--ink)}
 </style>
 <section id="six"><h2>Sechs Helden, achtzehn Kräfte</h2><p id="how">Nach jedem normalen Treffer wählst du frei eine der drei Kräfte. Grüner Umhang und ein Gürtelpunkt heißt Kraft 1, orange und zwei Punkte Kraft 2, rot und drei Punkte Kraft 3. Nach dem Einsatz ist der Umhang weg, der nächste Treffer bringt eine neue Wahl. Der König startet mit Kraft 1. Superkräfte treffen nie den König.</p><ul id="heroes"></ul></section></main>
+<style>
+#wrap{--n:8}#run{position:absolute;inset:0;pointer-events:none;overflow:hidden}.rn{position:absolute;left:0;top:0;width:calc(100%/var(--n));height:calc(100%/var(--n));will-change:transform}.rn div{position:absolute;inset:0;transform-origin:50% 92%}.rn svg{position:absolute;inset:1%;width:98%;height:98%}.hid>svg{visibility:hidden}
+.gt>svg:last-child{top:-6%}.gt{animation:g1 var(--s) infinite ease-in-out}.g2{animation-name:g2}.g3{animation-name:g3;animation-duration:calc(var(--s)*2)!important}.g4{animation-name:g4}.g5{animation-name:g5;animation-duration:calc(var(--s)*2)!important}.g6{animation-name:g6}.halt{animation:none!important}
+.ft ellipse{animation:ft calc(var(--s)*.9) infinite ease-in-out}.ft ellipse+ellipse{animation-delay:calc(var(--s)*-.45)}.ghost{opacity:.5}.pulse{animation:pls var(--s) ease-out}.pulse .ft ellipse,.halt .ft ellipse{animation:none}
+@keyframes ft{0%,100%{transform:translate(-3px,0)}50%{transform:translate(3px,-5px)}}
+@keyframes g1{0%,100%{transform:scale(1.06,.92)}50%{transform:translateY(-16%) scale(.96,1.06)}}
+@keyframes g2{0%,100%{transform:scale(1.08,.88)}45%{transform:translateY(-60%) rotate(-9deg) scale(1.14)}80%{transform:translateY(-22%) rotate(6deg) scale(1.06)}}
+@keyframes g3{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+@keyframes g4{0%,100%{transform:rotate(-3deg) scale(1.05,.94)}25%{transform:translateY(-6%)}50%{transform:rotate(3deg) scale(1.05,.94)}75%{transform:translateY(-6%)}}
+@keyframes g5{0%,100%{transform:translateY(-4%) rotate(-6deg) scale(1.05)}50%{transform:translateY(-10%) rotate(6deg) scale(1.05)}}
+@keyframes g6{0%,100%{transform:rotate(-7deg)}25%{transform:translateY(-8%)}50%{transform:rotate(7deg)}75%{transform:translateY(-8%)}}
+@keyframes pls{0%,100%{transform:none}35%{transform:scale(1.3)}}
+.res{outline:3px dashed #16121f;outline-offset:-4px}.hint{margin:0;color:inherit!important}#fx text{animation-delay:var(--dl,0ms);animation-fill-mode:both}
+</style>
 <script id="engine">
 // Engine: Feld 0 = a8 … 63 = h1. Figur = Typ(1-6) | 8 (Schwarz) | gewählte Kraft(0-3)*16
 const P=1,N=2,B=3,T=4,Q=5,K=6;
@@ -180,7 +194,7 @@ const OPP=[[3,'Online 1 gegen 1'],[0,'Zu zweit am Gerät'],[1,'Computer leicht']
 let G,opp=1,sel=-1,pow=0,busy=false,tick=0;
 const store={get:k=>{try{return localStorage.getItem('hs-'+k)}catch{return null}},set:(k,v)=>{try{v===null?localStorage.removeItem('hs-'+k):localStorage.setItem('hs-'+k,v)}catch{}}};
 const S=()=>G.st[G.st.length-1];
-function clear(){sel=-1;pow=0;$('ask').hidden=true;$('fx').innerHTML=''}
+function clear(){sel=-1;pow=0;$('ask').hidden=true;$('fx').innerHTML='';stopRun()}
 function fresh(st){G={st:[st||start()],mv:[],log:[],demo:!!st};busy=false;tick++;clear();draw()}
 function demo(){const b=new Int8Array(64),H=48,one=16,two=32;
  Object.entries({g1:K|H,d5:Q|H,e6:P|8,e5:N|8,a1:T|two,c1:B|two,b1:N|H,c4:P|one,b2:P,e3:P,f2:P,g2:P,h2:P,g8:K|8|16,a7:P|8,b7:P|8,d6:P|8,f7:P|8,g7:P|8,h6:P|8,a8:T|8,f8:T|8,e7:Q|8}).forEach(([s,p])=>b[(8-s[1])*8+'abcdefgh'.indexOf(s[0])]=p);fresh({b,s:0,cr:0,ep:-1,h:0,sh:[]})}
@@ -266,10 +280,35 @@ $('net').onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)retur
  else if(a==='again')save({w:d.b,b:d.w,wn:d.bn,bn:d.wn,n:d.n+1,mv:null,end:''})};
 window.addEventListener('hashchange',()=>{const c=clean(location.hash.slice(1));if(c.length===5&&c!==net.id){if(opp!==3){opp=3;store.set('opp',3)}leave(false);fresh();online()}});
 /* ---------- Spiel ---------- */
+const runAt=()=>opp===3&&myCol()===8?q=>[7-(q&7),7-(q>>3)]:q=>[q&7,q>>3],runPic=piece;
+/* ---------- Laufanimation ---------- 
+   Die Figur läuft auf einer eigenen Ebene über dem Brett; ihr Zielfeld bleibt so lange verdeckt. */
+const RL=document.createElement('div');RL.id='run';RL.setAttribute('aria-hidden','true');$('board').after(RL);
+let RUN=null,runMs=0;
+const FEET='<svg class="ft" viewBox="0 0 60 60"><g fill="#16121f"><ellipse cx="23" cy="56" rx="6" ry="3.500"/><ellipse cx="37" cy="56" rx="6" ry="3.500"/></g></svg>';
+function stopRun(){if(RUN){clearTimeout(RUN.t);RUN=null}runMs=0;RL.innerHTML=''}
+function run(m,v){stopRun();const old=G.st[G.st.length-2]?.b;if(!old||document.hidden||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const at=runAt(),t=ty(v),dist=(a,b)=>{const[p,q]=at(a),[x,y]=at(b);return Math.max(Math.abs(p-x),Math.abs(q-y))},step=[0,300,400,170,190,160,360][t],hops=t===N||m.w===1&&t===Q;
+ const list=[],add=(v,path,o={})=>{const pts=path.map(at),seg=path.slice(1).map((q,i)=>hops&&!o.rook?400:dist(path[i],q)*step),sum=seg.reduce((a,b)=>a+b,0),k=Math.min(1,1300/sum)*Math.max(1,300/sum);let c=0;const time=[0,...seg.map(x=>c+=x*k)];list.push({v,pts,time,ms:c,s:hops&&!o.rook?400*k:Math.max(170,step*k),...o});return time};
+ const kills=[],stay=m.t===m.f,hide=[m.t];let end;
+ if(stay&&t===N){const q=m.path[1],ts=add(v,[m.f,q,m.f]);end=ts[2];kills.push([q,ts[1]])}
+ else if(stay&&m.path.length>1&&m.caps.length){const a=at(m.f),b=at(m.path[1]),d=Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]))/.4;end=460;list.push({v,pts:[a,[a[0]+(b[0]-a[0])/d,a[1]+(b[1]-a[1])/d],a],time:[0,170,end],ms:end,s:end});kills.push([m.path[1],200])}
+ else if(stay){end=560;list.push({v,pts:[at(m.f),at(m.f)],time:[0,end],ms:end,s:end,cls:' pulse'});for(const q of m.caps)kills.push([q,300])}
+ else{const ts=add(v,m.path,{cls:t===B&&m.w===2?' ghost':''});end=ts[ts.length-1];for(const q of m.caps){const i=m.path.indexOf(q);kills.push([q,i>0?ts[i]:end])}if(old[m.t]===-2)kills.push([m.t,end]);
+  if(m.k==='castle'){const r=v&8?0:56,k=m.t>m.f;add(old[k?r+7:r],[k?r+7:r,k?r+5:r+3],{rook:1});hide.push(k?r+5:r+3)}}
+ const tr=([x,y])=>`translate(${x*100}%,${y*100}%)`;
+ for(const[q,ms]of kills){const e=document.createElement('div');e.className='rn';e.style.transform=tr(at(q));e.innerHTML=`<div>${runPic(old[q])}</div>`;RL.append(e);e.firstChild.animate([{transform:'none',opacity:1},{transform:'translateY(-18%) rotate(14deg) scale(1.1)',opacity:1,offset:.3},{transform:'translateY(20%) rotate(50deg) scale(.4)',opacity:0}],{duration:340,delay:Math.max(0,ms-90),fill:'both',easing:'ease-in'})}
+ for(const a of list){const e=document.createElement('div');e.className='rn';e.innerHTML=`<div class="gt g${hops&&!a.rook?2:ty(a.v)}${a.cls||''}" style="--s:${Math.round(a.s)}ms">${FEET}${runPic(a.v)}</div>`;RL.append(e);e.animate(a.pts.map((p,i)=>({transform:tr(p),offset:a.ms?a.time[i]/a.ms:i})),{duration:a.ms,fill:'forwards'});if(a.ms<end)setTimeout(()=>e.firstChild?.classList.add('halt'),a.ms)}
+ runMs=Math.round(end+(kills.length?200:60));$('fx').style.setProperty('--dl',Math.round(end*.7)+'ms');
+ RUN={hide,t:setTimeout(()=>{RUN=null;RL.innerHTML='';for(const q of hide){const e=$('board').querySelector(`[data-i="${q}"]`);e?.classList.remove('hid');e?.querySelector('svg')?.animate([{transform:'scale(1.12,.86)'},{transform:'none'}],{duration:160})}},runMs)}}
+/* Hinweis bei Schach: Wer kann noch retten? */
+function rescue(all,b,my){if(!my)return'<p class="hint"><strong>Schach, aber kein Matt.</strong> Es gibt noch einen Ausweg.</p>';const f=[...new Set(all.map(m=>m.f))];if(f.length>3)return'<p class="hint"><strong>Schach!</strong> Die markierten Figuren können noch retten.</p>';
+ return`<p class="hint"><strong>Schach, aber kein Matt!</strong> Retten kann nur noch: ${f.map(q=>{const ms=all.filter(m=>m.f===q),t=ty(b[q]);return`${NAME[t]} auf ${sqn(q)}${ms.every(m=>m.w)?` mit der Superkraft ${POW[t][ms[0].w-1][0]}`:''}`}).join(', ')}.</p>`}
+
 const locked=()=>busy||opp===3&&(!net.d||!net.d.b||!!net.d.end||net.sending||S().s!==myCol()||net.note.startsWith('Die Partie enthält'));
-function draw(){const s=S(),b=s.b,end=over(),chk=inCheck(s),on=opp===3,flip=on&&myCol()===8,ms=end||locked()?[]:legal(s),mine=ms.filter(m=>m.f===sel),last=G.mv[G.mv.length-1];
+function draw(){const s=S(),b=s.b,end=over(),chk=inCheck(s),on=opp===3,flip=on&&myCol()===8,all=end?[]:legal(s),ms=locked()?[]:all,mine=ms.filter(m=>m.f===sel),last=G.mv[G.mv.length-1];
  const foc=document.activeElement?.dataset?.i;
- $('board').innerHTML=[...b].map((_,n)=>{const i=flip?63-n:n,p=b[i],g=mine.find(m=>fits(m,i)),land=g&&pow&&g.t===i&&!g.caps.includes(i),c=['sq',((i>>3)+i)&1?'dk':'',i===sel?'sel':'',last&&(i===last.f||i===last.t)?'last':'',chk&&ty(p)===K&&co(p)===s.s?'chk':'',g?'go':'',g&&pow?'pw':'',g&&b[i]?'x':'',s.sh.includes(i)?'shd':''].join(' ');
+ $('board').innerHTML=[...b].map((_,n)=>{const i=flip?63-n:n,p=b[i],g=mine.find(m=>fits(m,i)),land=g&&pow&&g.t===i&&!g.caps.includes(i),c=['sq',((i>>3)+i)&1?'dk':'',i===sel?'sel':'',last&&(i===last.f||i===last.t)?'last':'',chk&&ty(p)===K&&co(p)===s.s?'chk':'',g?'go':'',g&&pow?'pw':'',g&&b[i]?'x':'',s.sh.includes(i)?'shd':'',RUN?.hide.includes(i)?'hid':'',chk&&ms.some(m=>m.f===i)?'res':''].join(' ');
   return `<button class="${c}" data-i="${i}" aria-label="${sqn(i)}${p?' '+NAME[ty(p)]+(co(p)?' Schwarz':' Weiß')+(lvl(p)?' mit Kraft '+lvl(p)+' '+POW[ty(p)][lvl(p)-1][0]:'')+(s.sh.includes(i)?', geschützt':''):' leer'}${g?', Ziel':''}">${n%8?'':`<i>${8-(i>>3)}</i>`}${n>55?`<i class="f">${'abcdefgh'[i&7]}</i>`:''}${p?piece(p):''}${land&&g.w===3&&g.caps.length&&ty(b[sel])===Q?`<b>${g.caps.length}×</b>`:''}</button>`}).join('');
  if(foc)$('board').querySelector(`[data-i="${foc}"]`)?.focus({preventScroll:true});
  $('fx').style.transform=flip?'rotate(180deg)':'';
@@ -280,12 +319,12 @@ function draw(){const s=S(),b=s.b,end=over(),chk=inCheck(s),on=opp===3,flip=on&&
  for(let n=1;n<=2;n++){const i=G.mv.length-n,m=G.mv[i];if(!m)break;const q=G.st[i].b[m.f],a=G.st[i+1].b[m.t],col=co(q)?'Schwarz':'Weiß';
   if(isP(m)){if(n===1)news.push(tip(q,`${col} nutzt ${pw(m,q)[0]}.`,pw(m,q)[1]))}
   else if(m.caps.length&&!m.pr&&lvl(a)&&co(a)===co(q)&&(n===1||!opp||opp===3?co(q)===myCol()||n===1:!co(q)))news.unshift(tip(a,`${NAME[ty(a)]} (${col}) hat jetzt Kraft ${lvl(a)}: ${POW[ty(a)][lvl(a)-1][0]}!`,POW[ty(a)][lvl(a)-1][1]))}
- $('info').innerHTML=!p?news.join('')||tip(K|16|s.s,'Tippe eine Figur an.','Dann siehst du ihre drei Superkräfte.'):`<div class="tip">${piece(p)}<div><strong>${NAME[t]} – ${L?'Kraft '+L+': '+POW[t][L-1][0]:'noch ohne Umhang'}</strong><br>${pow?(t===Q&&pow===3?'Wähle ein rotes Feld. Die Zahl zeigt, wie viele Gegner es trifft.':'Wähle ein rotes Ziel.'):G.demo&&co(p)===s.s?'Zum Ausprobieren: Tippe auf eine beliebige Kraft.':L?'Nach dem Einsatz ist der Umhang weg.':'Schlägt sie eine Figur, wählst du eine dieser Kräfte.'}</div></div>`+
-  POW[t].map(([n,x],i)=>{const w=i+1,has=L===w,free=G.demo&&!end&&!locked()&&co(p)===s.s,can=mine.some(m=>isP(m)&&m.w===w);return `<button class="pb" data-w="${w}" ${can||free?'':'disabled'} aria-pressed="${pow===w}">${piece(t|co(p)|w<<4)}<span><strong>${w} ${n}</strong>${has&&co(p)===s.s&&!can&&ms.length?' (gerade kein Ziel)':''}<br>${x}</span></button>`}).join('');
+ $('info').innerHTML=(chk&&!end&&!busy?rescue(all,b,ms.length):'')+(!p?news.join('')||tip(K|16|s.s,'Tippe eine Figur an.','Dann siehst du ihre drei Superkräfte.'):`<div class="tip">${piece(p)}<div><strong>${NAME[t]} – ${L?'Kraft '+L+': '+POW[t][L-1][0]:'noch ohne Umhang'}</strong><br>${pow?(t===Q&&pow===3?'Wähle ein rotes Feld. Die Zahl zeigt, wie viele Gegner es trifft.':'Wähle ein rotes Ziel.'):G.demo&&co(p)===s.s?'Zum Ausprobieren: Tippe auf eine beliebige Kraft.':L?'Nach dem Einsatz ist der Umhang weg.':'Schlägt sie eine Figur, wählst du eine dieser Kräfte.'}</div></div>`+
+  POW[t].map(([n,x],i)=>{const w=i+1,has=L===w,free=G.demo&&!end&&!locked()&&co(p)===s.s,can=mine.some(m=>isP(m)&&m.w===w);return `<button class="pb" data-w="${w}" ${can||free?'':'disabled'} aria-pressed="${pow===w}">${piece(t|co(p)|w<<4)}<span><strong>${w} ${n}</strong>${has&&co(p)===s.s&&!can&&ms.length?' (gerade kein Ziel)':''}<br>${x}</span></button>`}).join(''));
  $('undo').disabled=busy||on||G.st.length<2;$('new').disabled=$('demo').disabled=on;
  $('opp').innerHTML=OPP.map(([v,n])=>`<button class="btn" id="opp${v}" data-v="${v}" aria-pressed="${opp===v}">${n}</button>`).join('');
  const O=[];G.log.forEach((x,i)=>i%2?O[O.length-1]+=' · '+x:O.push(x));$('log').innerHTML=O.map(x=>`<li>${x}</li>`).join('');$('log').scrollTop=1e5}
-function fx(m,p){if(!isP(m)){$('fx').innerHTML='';return}const flip=opp===3&&myCol()===8,X=i=>(i&7)+.5,Y=i=>(i>>3)+.5,c=i=>X(i)+','+Y(i),ring=m.sh?.length>1||m.w===3&&ty(p)===Q;
+function fx(m,p){run(m,p);if(!isP(m)){$('fx').innerHTML='';return}const flip=opp===3&&myCol()===8,X=i=>(i&7)+.5,Y=i=>(i>>3)+.5,c=i=>X(i)+','+Y(i),ring=m.sh?.length>1||m.w===3&&ty(p)===Q;
  const e=m.aim[0],cx=Math.min(6.4,Math.max(1.6,X(e))),cy=Math.min(7.4,Math.max(.7,Y(e))),lines=[m.path,...(ring?(m.sh||m.caps).map(q=>[m.t,q]):[])].filter(l=>l.length>1);
  $('fx').innerHTML=lines.map(l=>`<polyline points="${l.map(c).join(' ')}"/>`).join('')+(ring?`<circle cx="${X(m.t)}" cy="${Y(m.t)}" r="1.45" fill="none" stroke="#d9202b" stroke-width=".1"/>`:'')+m.caps.map(i=>`<circle cx="${X(i)}" cy="${Y(i)}" r=".12" fill="#d9202b"/>`).join('')+`<g transform="translate(${cx} ${cy})${flip?' rotate(180)':''}"><text class="burst" y=".18" text-anchor="middle" fill="#ffd42a" stroke="#16121f" stroke-width=".09" paint-order="stroke">${pw(m,p)[2]}</text></g>`}
 function commit(m){const s=S(),p=s.b[m.f],n=make(s,m);G.st.push(n);G.mv.push(m);
@@ -293,7 +332,7 @@ function commit(m){const s=S(),p=s.b[m.f],n=make(s,m);G.st.push(n);G.mv.push(m);
  if(m.pr)t+='='+SH[m.pr];if(picks(m))t+=` (Kraft ${m.g||3})`;G.log.push(t+(inCheck(n)?(legal(n).length?'+':' matt'):''))}
 function play(m){const p=S().b[m.f];commit(m);sel=-1;pow=0;fx(m,p);busy=(opp===1||opp===2)&&S().s===8&&!over();
  if(opp===3){save({mv:G.mv.map(enc)});lobby()}draw();if(busy)think()}
-function think(){const id=++tick;setTimeout(()=>{if(id!==tick)return;const m=best(S(),opp);busy=false;if(m)play(m)},550)}
+function think(){const id=++tick;setTimeout(()=>{if(id!==tick)return;const m=best(S(),opp);busy=false;if(m)play(m)},550+runMs)}
 $('board').onclick=e=>{const q=e.target.closest('.sq');if(!q||busy)return;const i=+q.dataset.i,s=S(),hit=over()||locked()?[]:legal(s).filter(m=>fits(m,i));
  if(hit.length>1)return ask(hit);if(hit.length)return picks(hit[0])?choose(hit[0]):play(hit[0]);
  if(s.b[i]&&!(i===sel&&!pow))sel=i;else sel=-1;pow=0;draw()};
