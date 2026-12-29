@@ -45,6 +45,10 @@ header{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}header p{co
 .pb{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;text-align:left;font-weight:500;font-size:15px;line-height:1.3;min-height:48px;padding:7px 10px;background:var(--bg);color:var(--ink);border:3px solid var(--line);border-radius:8px}
 .pb svg{width:44px;height:44px;background:#4db4e6;border-radius:6px}.pb:disabled{background:none;border-style:dashed;cursor:default;color:var(--mute)}.pb:disabled svg{opacity:.55}.pb[aria-pressed=true]{background:var(--red);color:#fff}
 .sq b{position:absolute;inset:0;display:grid;place-content:center;font:700 14px/1 Barlow,sans-serif;color:#fff;z-index:1}.sq.go.pw:not(.x):has(b)::after{inset:20%}.sq.x b{inset:0 0 auto auto;padding:4px 5px;background:var(--red);border-radius:0 0 0 8px}
+[hidden]{display:none!important}header .btn{margin-left:auto}.ck{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:700}.ck input{width:24px;height:24px;flex:none;accent-color:var(--red)}
+#bar{margin-top:16px}.sq.can{background:#ffe680}.sq.pend{background:#ffd42a}.sq.pend::after{animation:pu .7s infinite alternate}@keyframes pu{to{transform:scale(1.18)}}
+.easy{font-size:20px}.easy .btn,.easy .pb,.easy .tip,.easy label,.easy #nick,.easy #join,.easy #log,.easy .nav strong{font-size:20px}.easy .btn{min-height:58px}.easy #msg{font-size:34px}.easy .hint{font-size:23px;line-height:1.3}.easy #how,.easy #heroes p{font-size:19px}.easy #ask .three button{font-size:16px}
+.easy #bar{position:sticky;bottom:0;z-index:5;background:var(--bg);padding:8px 0}.easy .sq.go::after{inset:30%}.easy .sq.go.x::after{inset:3%;border-width:6px}
 .sq.shd::before{content:"";position:absolute;inset:3%;border-radius:50%;border:4px solid #16121f;background:#ffd42a99}
 aside{display:grid;gap:14px}
 .card{background:var(--card);border:3px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:10px}
@@ -54,8 +58,9 @@ aside{display:grid;gap:14px}
 </style>
 <style>.nav{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}.nav a{display:grid;gap:2px;align-content:center;min-height:56px;padding:6px 12px;text-align:center;text-decoration:none;color:var(--ink);background:var(--card);border:3px solid var(--line);border-radius:8px;line-height:1.2}.nav strong{font-size:18px}.nav span{font-size:14px;color:var(--mute)}.nav a[aria-current]{background:#d9202b;color:#fff}.nav a[aria-current] span{color:#fff}.nav a:focus-visible{outline:3px solid #d9202b;outline-offset:2px}
 </style>
-<main><nav class="nav" aria-label="Spiel wählen"><a href="./" aria-current="page"><strong>1 gegen 1</strong><span>Klassisches Brett</span></a><a href="2v2/"><strong>2 gegen 2</strong><span>Brett mit Mauern</span></a></nav><header><h1>Heldenschach</h1><p>Wer schlägt, wählt eine von drei Superkräften.</p></header>
+<main><nav class="nav" aria-label="Spiel wählen"><a href="./" aria-current="page"><strong>1 gegen 1</strong><span>Klassisches Brett</span></a><a href="2v2/"><strong>2 gegen 2</strong><span>Brett mit Mauern</span></a></nav><header><h1>Heldenschach</h1><p>Wer schlägt, wählt eine von drei Superkräften.</p><button class="btn" id="ez" aria-pressed="false">Einfache Bedienung</button><label class="ck" id="tl" hidden><input type="checkbox" id="tips">Tipps vom Computer</label></header>
 <div id="left"><h2 id="msg" aria-live="polite">Weiß am Zug</h2><div id="wrap"><div id="board" role="group" aria-label="Schachbrett"></div><svg id="fx" viewBox="0 0 8 8" aria-hidden="true"></svg><div id="ask" hidden></div></div>
+<div class="row" id="bar" hidden><button class="btn hot" id="ok" hidden>Zug ausführen</button><button class="btn hot" id="ok2" hidden></button><button class="btn" id="other" hidden>Andere Figur</button><button class="btn" id="tip" hidden>Tipp geben</button></div>
 <div id="hero"><div id="info" aria-live="polite"></div></div></div>
 <aside>
 <section class="card">
@@ -240,15 +245,18 @@ const POW=[0,
 [['Flucht','Zwei Schritte auf einmal. Das Feld dazwischen muss frei sein, darf aber bedroht sein. Das Ziel muss sicher sein.','HUI!'],['Schutzschild','Eine Nachbarfigur kann im nächsten Zug nicht geschlagen werden.','SCHILD!'],['Festung','Alle eigenen Nachbarfiguren können im nächsten Zug nicht geschlagen werden.','FESTUNG!']]];
 const OPP=[[3,'Online 1 gegen 1'],[0,'Zu zweit am Gerät'],[1,'Gegen Computer']];
 let G,opp=1,sel=-1,pow=0,busy=false,tick=0;
-const store={get:k=>{try{return localStorage.getItem('hs-'+k)??(k==='nick'?localStorage.getItem('ms-nick'):null)}catch{return null}},set:(k,v)=>{try{v===null?localStorage.removeItem('hs-'+k):localStorage.setItem('hs-'+k,v)}catch{}}};
+// Name, einfache Bedienung und Tipps gelten für beide Spiele
+const store={get:k=>{try{const o=k=>localStorage.getItem(k);return/^(nick|easy|tips)$/.test(k)?o('hs-'+k)??o('ms-'+k):o('hs-'+k)}catch{return null}},set:(k,v)=>{try{const n=(/^(nick|easy|tips)$/.test(k)?'hs-':'hs-')+k;v===null?localStorage.removeItem(n):localStorage.setItem(n,v)}catch{}}};
 const S=()=>G.st[G.st.length-1];
-function clear(){sel=-1;pow=0;$('ask').hidden=true;$('fx').innerHTML='';stopRun()}
+let easy=store.get('easy')==='1',tips=store.get('tips')==='1',pend=null; // pend: gewählter, noch nicht bestätigter Zug (alle Züge auf dieses Ziel)
+const tipOk=()=>easy&&(opp===3?!!net.d?.tips:tips);
+function clear(){sel=-1;pow=0;pend=null;$('ask').hidden=true;$('fx').innerHTML='';stopRun()}
 function fresh(st){WEIT=true;G={st:[st||start()],mv:[],log:[],demo:!!st};busy=false;tick++;clear();draw()}
 function demo(){const b=new Int8Array(64),H=48,one=16,two=32;
  Object.entries({g1:K|H,d5:Q|H,e6:P|8,e5:N|8,a1:T|two,c1:B|two,b1:N|H,c4:P|one,b2:P,e3:P,f2:P,g2:P,h2:P,g8:K|8|16,a7:P|8,b7:P|8,d6:P|8,f7:P|8,g7:P|8,h6:P|8,a8:T|8,f8:T|8,e7:Q|8}).forEach(([s,p])=>b[(8-s[1])*8+'abcdefgh'.indexOf(s[0])]=p);fresh({b,s:0,cr:0,ep:-1,h:0,sh:[]})}
 const over=()=>result(S(),G.st.map(key));
 const isP=m=>m.k==='p',pw=(m,p)=>POW[ty(p)][m.w-1];
-const fits=(m,i)=>m.f===sel&&m.aim.includes(i)&&(isP(m)?m.w:0)===pow;
+const fits=(m,i)=>m.f===sel&&m.aim.includes(i)&&(easy&&!pow||(isP(m)?m.w:0)===pow);
 
 /* ---------- Online ohne Anmeldung: Firebase Realtime Database ----------
    Raum rooms/HS-<Code> = {seq, joined, createdAt, state}
@@ -290,7 +298,7 @@ function sync(d){WEIT=d.r>2; // Partien mit Regelversion 2 behalten die frühere
  if(!same||mv.length<G.mv.length||G.mv.some((m,i)=>enc(m)!==mv[i])){G={st:[start()],mv:[],log:[],n:d.n};clear()}
  const from=G.mv.length;
  for(let i=from;i<mv.length;i++){const m=over()?null:dec(S(),mv[i]);if(!m){net.note='Die Partie enthält einen ungültigen Zug und kann nicht weitergehen.';break}commit(m)}
- if(G.mv.length>from){sel=-1;pow=0;fx(G.mv[G.mv.length-1],G.st[G.st.length-2].b[G.mv[G.mv.length-1].f]);if(G.mv.length===from+1&&S().s===myCol())try{navigator.vibrate?.(60)}catch{}}
+ if(G.mv.length>from){sel=-1;pow=0;pend=null;fx(G.mv[G.mv.length-1],G.st[G.st.length-2].b[G.mv[G.mv.length-1].f]);if(G.mv.length===from+1&&S().s===myCol())try{navigator.vibrate?.(60)}catch{}}
  lobby();draw()}
 // Ohne Netz hält Firebase den Zug zurück und sendet ihn, sobald die Verbindung wieder steht
 async function save(p){const id=net.id;if(p.mv)p.mv=p.mv.join(' ');else if('mv'in p)p.mv='';const all={...net.d,...p},up={seq:seq(all.n,all.mv),'state/up':Date.now()};for(const k in p)up['state/'+k]=p[k];
@@ -312,7 +320,7 @@ async function invite(){const u=link(),text=`Spiel Heldenschach mit mir! ${u?u:'
 function lobby(){const L=$('net');L.hidden=opp!==3;document.body.classList.toggle('lob',opp===3&&!net.d?.b);if(opp!==3)return;const d=net.d,btn=(a,t,x='')=>`<button class="btn ${x}" data-a="${a}">${t}</button>`;let h='';
  if(net.id&&d){const c=myCol(),done=d.end||G.mv.length&&over();
   h=(net.on?'':'<p role="status"><strong>Gerade offline.</strong> Lass die Seite offen, dein Zug wird automatisch nachgesendet.</p>')+(!d.b?`<p><strong>Warte auf Mitspieler …</strong> Schick die Einladung oder nenne diesen Code:</p><p id="code">${net.id}</p><div class="row">${btn('invite','Einladung teilen','hot')}${btn('drop','Abbrechen')}</div>${net.said?`<p role="status">${net.said}</p>`:''}`
-  :`<p><strong>${esc(d.wn)}</strong> (Weiß) gegen <strong>${esc(d.bn)}</strong> (Schwarz)</p><p>Code ${net.id}</p><div class="row">${c<0?'':done?btn('again','Revanche','hot'):btn('resign',net.sure?'Wirklich aufgeben?':'Aufgeben')}${btn('lobby',done?'Partie verlassen':'Andere Partie')}</div>`)}
+  :`<p><strong>${esc(d.wn)}</strong> (Weiß) gegen <strong>${esc(d.bn)}</strong> (Schwarz)</p><label class="ck"><input type="checkbox" id="tipnet" ${d.tips?'checked':''} ${c<0?'disabled':''}>Tipps vom Computer erlauben (bei einfacher Bedienung, für beide)</label><p>Code ${net.id}</p><div class="row">${c<0?'':done?btn('again','Revanche','hot'):btn('resign',net.sure?'Wirklich aufgeben?':'Aufgeben')}${btn('lobby',done?'Partie verlassen':'Andere Partie')}</div>`)}
  else if(net.full){const f=net.full.d;h=`<p>Hier spielen schon <strong>${esc(f.wn)}</strong> und <strong>${esc(f.bn)}</strong>. Bist du einer davon und hast das Gerät gewechselt?</p><div class="row">${btn('w','Ich bin '+esc(f.wn))}${btn('b','Ich bin '+esc(f.bn))}</div>${btn('back','Zurück')}`}
  else if(net.menu){const inv=clean(location.hash.slice(1));
   h=`<label for="nick">Dein Name</label><input id="nick" maxlength="16" autocomplete="nickname" value="${esc($('nick')?.value??store.get('nick')??'')}">`+(inv.length===5?'':btn('host','Neue Partie eröffnen','hot'))+
@@ -321,6 +329,7 @@ function lobby(){const L=$('net');L.hidden=opp!==3;document.body.classList.toggl
  $('netbody').innerHTML=(net.note?`<p role="status"><strong>${net.note}</strong></p>`:'')+h+(!h&&net.note&&!net.note.endsWith('…')?btn('retry','Erneut verbinden'):'');
  if(keep!==false&&$(f)){$(f).focus();$(f).setSelectionRange(keep,keep)}}
 const goJoin=()=>{const c=clean($('join').value);if(c.length<5){net.note='Der Code hat fünf Zeichen.';return lobby()}join(c)};
+$('net').onchange=e=>{if(e.target.id==='tipnet')save({tips:e.target.checked})};
 $('net').onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='join')goJoin()};
 $('net').onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;const d=net.d;if(a!=='resign')net.sure=false;if(a!=='invite')net.said='';
  if(a==='host')host();else if(a==='join')goJoin();else if(a==='w'||a==='b')seat(a);else if(a==='retry')online();else if(a==='invite')invite();else if(a==='lobby')sure(running(),()=>menu());else if(a==='back')menu();
@@ -367,10 +376,10 @@ const levelRow=(now,attr)=>`<p class="lvh"><strong>Stärke des Computers</strong
 
 const locked=()=>busy||opp===3&&(!net.d||!net.d.b||!!net.d.end||net.sending||S().s!==myCol()||net.note.startsWith('Die Partie enthält'));
 // Im Schach kann diese Figur nur noch mit ihrer Superkraft retten: Kraft gleich auswählen
-const only=q=>{if(busy||over()||locked()||!inCheck(S()))return 0;const l=legal(S()).filter(m=>m.f===q);return l.length&&l.every(isP)?l[0].w:0};
+const only=q=>{if(easy||busy||over()||locked()||!inCheck(S()))return 0;const l=legal(S()).filter(m=>m.f===q);return l.length&&l.every(isP)?l[0].w:0};
 function draw(){if(opp!==3&&!G.demo)store.set('local',JSON.stringify({r:RV,opp,mv:G.mv.map(enc)}));const s=S(),b=s.b,end=over(),chk=inCheck(s),on=opp===3,flip=on&&myCol()===8,all=end?[]:legal(s),ms=locked()?[]:all,mine=ms.filter(m=>m.f===sel),last=G.mv[G.mv.length-1];
  const foc=document.activeElement?.dataset?.i;
- $('board').innerHTML=[...b].map((_,n)=>{const i=flip?63-n:n,p=b[i],g=mine.find(m=>fits(m,i)),land=g&&pow&&g.t===i&&!g.caps.includes(i),c=['sq',((i>>3)+i)&1?'dk':'',i===sel?'sel':'',last&&(i===last.f||i===last.t)?'last':'',chk&&ty(p)===K&&co(p)===s.s?'chk':'',g?'go':'',g&&pow?'pw':'',g&&b[i]?'x':'',s.sh.includes(i)?'shd':'',RUN?.hide.includes(i)?'hid':'',chk&&ms.some(m=>m.f===i)?'res':''].join(' ');
+ $('board').innerHTML=[...b].map((_,n)=>{const i=flip?63-n:n,p=b[i],g=mine.find(m=>fits(m,i)),land=g&&isP(g)&&g.t===i&&!g.caps.includes(i),c=['sq',((i>>3)+i)&1?'dk':'',i===sel?'sel':'',last&&(i===last.f||i===last.t)?'last':'',chk&&ty(p)===K&&co(p)===s.s?'chk':'',g?'go':'',g&&isP(g)?'pw':'',pend?.some(m=>m.aim.includes(i))?'pend':'',easy&&!pend&&sel<0&&ms.some(m=>m.f===i)?'can':'',g&&b[i]?'x':'',s.sh.includes(i)?'shd':'',RUN?.hide.includes(i)?'hid':'',chk&&ms.some(m=>m.f===i)?'res':''].join(' ');
   return `<button class="${c}" data-i="${i}" aria-label="${sqn(i)}${p?' '+NAME[ty(p)]+(co(p)?' Schwarz':' Weiß')+(lvl(p)?' mit Kraft '+lvl(p)+' '+POW[ty(p)][lvl(p)-1][0]:'')+(s.sh.includes(i)?', geschützt':''):' leer'}${g?', Ziel':''}">${n%8?'':`<i>${8-(i>>3)}</i>`}${n>55?`<i class="f">${'abcdefgh'[i&7]}</i>`:''}${p?piece(p):''}${land&&g.w===3&&g.caps.length&&ty(b[sel])===Q?`<b>${g.caps.length}×</b>`:''}</button>`}).join('');
  if(foc)$('board').querySelector(`[data-i="${foc}"]`)?.focus({preventScroll:true});
  $('fx').style.transform=flip?'rotate(180deg)':'';
@@ -381,7 +390,10 @@ function draw(){if(opp!==3&&!G.demo)store.set('local',JSON.stringify({r:RV,opp,m
  for(let n=1;n<=2;n++){const i=G.mv.length-n,m=G.mv[i];if(!m)break;const q=G.st[i].b[m.f],a=G.st[i+1].b[m.t],col=co(q)?'Schwarz':'Weiß';
   if(isP(m)){if(n===1)news.push(tip(q,`${col} nutzt ${pw(m,q)[0]}.`,pw(m,q)[1]))}
   else if(m.caps.length&&!m.pr&&lvl(a)&&co(a)===co(q)&&(n===1||!opp||opp===3?co(q)===myCol()||n===1:!co(q)))news.unshift(tip(a,`${NAME[ty(a)]} (${col}) hat jetzt Kraft ${lvl(a)}: ${POW[ty(a)][lvl(a)-1][0]}!`,POW[ty(a)][lvl(a)-1][1]))}
- $('info').innerHTML=(chk&&!end&&!busy?rescue(all,b,ms.length):'')+(!p?news.join('')||tip(K|16|s.s,'Tippe eine Figur an.','Dann siehst du ihre drei Superkräfte.'):`<div class="tip">${piece(p)}<div><strong>${NAME[t]} – ${L?'Kraft '+L+': '+POW[t][L-1][0]:'noch ohne Umhang'}</strong><br>${pow?(t===Q&&pow===3?'Wähle ein rotes Feld. Die Zahl zeigt, wie viele Gegner es trifft.':'Wähle ein rotes Ziel.'):G.demo&&co(p)===s.s?'Zum Ausprobieren: Tippe auf eine beliebige Kraft.':L?'Nach dem Einsatz ist der Umhang weg.':'Schlägt sie eine Figur, wählst du eine dieser Kräfte.'}</div></div>`+
+ const nrm=pend?.filter(m=>!isP(m))||[],sup=pend?.filter(isP)||[],pn=m=>'Superkraft: '+POW[ty(b[m.f])][m.w-1][0];
+ $('ok').hidden=!nrm.length;$('ok2').hidden=!sup.length;if(sup.length)$('ok2').textContent=pn(sup[0]);$('other').hidden=!easy||sel<0;$('tip').hidden=!tipOk()||!ms.length||!!pend;$('bar').hidden=[...$('bar').children].every(e=>e.hidden);
+ $('tl').hidden=!easy||on;$('tips').checked=tips;$('ez').setAttribute('aria-pressed',easy);document.body.classList.toggle('easy',easy);
+ $('info').innerHTML=(chk&&!end&&!busy?rescue(all,b,ms.length):'')+(easy&&ms.length?`<p class="hint"><strong>${pend?'3. Tippe auf den roten Knopf.':mine.length?'2. Tippe auf ein markiertes Ziel.':'1. Tippe auf eine helle Figur.'}</strong></p>`:'')+(!p?news.join('')||tip(K|16|s.s,'Tippe eine Figur an.','Dann siehst du ihre drei Superkräfte.'):`<div class="tip">${piece(p)}<div><strong>${NAME[t]} – ${L?'Kraft '+L+': '+POW[t][L-1][0]:'noch ohne Umhang'}</strong><br>${pow?(t===Q&&pow===3?'Wähle ein rotes Feld. Die Zahl zeigt, wie viele Gegner es trifft.':'Wähle ein rotes Ziel.'):G.demo&&co(p)===s.s?'Zum Ausprobieren: Tippe auf eine beliebige Kraft.':L?'Nach dem Einsatz ist der Umhang weg.':'Schlägt sie eine Figur, wählst du eine dieser Kräfte.'}</div></div>`+
   POW[t].map(([n,x],i)=>{const w=i+1,has=L===w,free=G.demo&&!end&&!locked()&&co(p)===s.s,can=mine.some(m=>isP(m)&&m.w===w);return `<button class="pb" data-w="${w}" ${can||free?'':'disabled'} aria-pressed="${pow===w}">${piece(t|co(p)|w<<4)}<span><strong>${w} ${n}</strong>${has&&co(p)===s.s&&!can&&ms.length?' (gerade kein Ziel)':''}<br>${x}</span></button>`}).join(''));
  $('undo').disabled=busy||on||G.st.length<2;$('new').disabled=$('demo').disabled=on;
  $('opp').innerHTML=OPP.map(([v,n])=>`<button class="btn" id="opp${v}" data-v="${v}" aria-pressed="${opp===v}">${n}</button>`).join('');$('lv').hidden=opp!==1;$('lv').innerHTML=levelRow(LV,'data-lv="');
@@ -392,17 +404,28 @@ function fx(m,p){run(m,p);if(!isP(m)){$('fx').innerHTML='';return}const flip=opp
 function commit(m){const s=S(),p=s.b[m.f],n=make(s,m);G.st.push(n);G.mv.push(m);
  let t=m.k==='castle'?(m.t>m.f?'0-0':'0-0-0'):SH[ty(p)]+sqn(m.f)+(isP(m)?` ${pw(m,p)[0]} `+[...(m.t!==m.f&&!m.caps.includes(m.t)?[sqn(m.t)]:[]),...m.caps.map(q=>'x'+sqn(q)),...(m.sh||[]).map(sqn)].join(' '):(m.caps.length?'x':'-')+sqn(m.t));
  if(m.pr)t+='='+SH[m.pr];if(picks(m))t+=` (Kraft ${m.g||3})`;G.log.push(t+(inCheck(n)?(legal(n).length?'+':' matt'):''))}
-function play(m){const p=S().b[m.f];commit(m);sel=-1;pow=0;fx(m,p);busy=(opp===1||opp===2)&&S().s===8&&!over();
+function play(m){const p=S().b[m.f];commit(m);sel=-1;pow=0;pend=null;fx(m,p);busy=(opp===1||opp===2)&&S().s===8&&!over();
  if(opp===3){save({mv:G.mv.map(enc)});lobby()}draw();if(busy)think()}
 async function think(){const id=++tick,[m]=await Promise.all([mind(S(),LV,G.st.map(key)),sleep(550+runMs)]);if(id!==tick)return;busy=false;if(m)play(m)}
-$('board').onclick=e=>{const q=e.target.closest('.sq');if(!q||busy)return;const i=+q.dataset.i,s=S(),hit=over()||locked()?[]:legal(s).filter(m=>fits(m,i));
- if(hit.length>1)return ask(hit);if(hit.length)return picks(hit[0])?choose(hit[0]):play(hit[0]);
+const go=hit=>hit.length>1?ask(hit):picks(hit[0])?choose(hit[0]):play(hit[0]);
+// Einfache Bedienung: Ein Tippen daneben zählt für die nächste sinnvolle Figur oder das nächste Ziel
+function near(e,i){const w=$('board').getBoundingClientRect(),c=w.width/8,at=runAt(),ok=new Set(),l=legal(S());for(const m of l){ok.add(m.f);if(m.f===sel)m.aim.forEach(q=>ok.add(q))}
+ if(!e.clientX&&!e.clientY||ok.has(i))return i;let bq=i,bd=S().b[i]?.8:1.05;for(const q of ok){if(q===sel)continue;const[x,y]=at(q),d=Math.hypot((e.clientX-w.left)/c-x-.5,(e.clientY-w.top)/c-y-.5)-(l.some(m=>fits(m,q))?.25:0);if(d<bd){bd=d;bq=q}}return bq}
+$('board').onclick=e=>{const q=e.target.closest('.sq');if(!q||busy)return;const free=!over()&&!locked(),i=easy&&free?near(e,+q.dataset.i):+q.dataset.i,s=S(),hit=over()||locked()?[]:legal(s).filter(m=>fits(m,i));
+ if(hit.length&&easy){pend=hit;return draw()}if(hit.length)return go(hit);pend=null;
  if(s.b[i]&&!(i===sel&&(!pow||only(i))))sel=i;else sel=-1;pow=sel>=0?only(sel):0;draw()};
 function ask(h){const a=$('ask'),n=G.mv.length;a.innerHTML='<h2>Umwandeln in</h2><div>'+h.map((m,i)=>`<button data-n="${i}" aria-label="${NAME[m.pr]}">${piece(m.pr|S().s)}</button>`).join('')+'</div>';a.hidden=false;a.onclick=e=>{const b=e.target.closest('button');a.hidden=true;if(b&&G.mv.length===n&&!locked())play(h[+b.dataset.n])};a.querySelector('button').focus()}
 function choose(m){const a=$('ask'),n=G.mv.length,p=S().b[m.f],t=ty(p);
  a.innerHTML=`<h2>Treffer! Wähle eine Kraft</h2><div class="three">${POW[t].map(([k,x],i)=>`<button data-g="${i+1}">${piece(p&15|(i+1)<<4)}<span><strong>${i+1} ${k}</strong><br>${x}</span></button>`).join('')}</div><button class="undo">Doch nicht schlagen</button>`;
  a.hidden=false;a.onclick=e=>{const b=e.target.closest('[data-g]');if(!b&&!e.target.closest('.undo'))return;a.hidden=true;if(b&&G.mv.length===n&&!locked())play({...m,g:+b.dataset.g})};a.querySelector('button').focus({preventScroll:true})}
-$('info').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;const w=+b.dataset.w,s=S();if(G.demo&&lvl(s.b[sel])!==w){const n=s.b.slice();n[sel]=n[sel]&15|w<<4;G.st[G.st.length-1]={...s,b:n};pow=legal(S()).some(m=>m.f===sel&&m.w===w)?w:0}else pow=pow===w?0:w;draw();$('info').querySelector(`[data-w="${w}"]`)?.focus({preventScroll:true});const r=$('wrap').getBoundingClientRect();if(r.top<0)$('wrap').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+$('ok').onclick=()=>{const h=pend?.filter(m=>!isP(m));if(h?.length&&!locked()&&!over())go(h)};
+$('ok2').onclick=()=>{const h=pend?.filter(isP);if(h?.length&&!locked()&&!over())go(h)};
+$('other').onclick=()=>{sel=-1;pow=0;pend=null;draw()};
+$('ez').onclick=()=>{easy=!easy;store.set('easy',easy?'1':'0');sel=-1;pow=0;pend=null;draw();lobby()};
+$('tips').onchange=e=>{tips=e.target.checked;store.set('tips',tips?'1':'0');draw()};
+$('tip').onclick=async()=>{if(!tipOk()||locked()||over())return;const b=$('tip'),s=S();b.disabled=true;b.textContent='Denkt nach …';const m=await mind(s,3,G.st.map(key),1500);b.disabled=false;b.textContent='Tipp geben';if(!m||s!==S()||locked()||!tipOk())return;
+ sel=m.f;pow=0;pend=legal(s).filter(q=>q.f===m.f&&q.t===m.t&&isP(q)===isP(m)&&(q.pr||0)===(m.pr||0)&&(!isP(m)||q.aim[0]===m.aim[0]));draw()};
+$('info').onclick=e=>{pend=null;const b=e.target.closest('[data-w]');if(!b)return;const w=+b.dataset.w,s=S();if(G.demo&&lvl(s.b[sel])!==w){const n=s.b.slice();n[sel]=n[sel]&15|w<<4;G.st[G.st.length-1]={...s,b:n};pow=legal(S()).some(m=>m.f===sel&&m.w===w)?w:0}else pow=pow===w?0:w;draw();$('info').querySelector(`[data-w="${w}"]`)?.focus({preventScroll:true});const r=$('wrap').getBoundingClientRect();if(r.top<0)$('wrap').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
 $('new').onclick=()=>sure(running(),()=>fresh());$('demo').onclick=()=>sure(running(),demo);
 const running=()=>!G.demo&&(opp===3?net.d?.b&&!net.d.end&&!over()&&myCol()>=0?2:0:G.mv.length&&!over()?1:0);
 $('lv').onclick=e=>{const v=+e.target.closest('[data-lv]')?.dataset.lv;if(v){LV=v;store.set('lv',v);draw()}};

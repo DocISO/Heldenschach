@@ -261,7 +261,8 @@ const POW=[0,
 const MODES=[['net','Online 2 gegen 2'],['ai','Mit Computern'],['duo','Zu zweit am Gerät'],['four','Zu viert am Gerät']];
 const CTRL={ai:[1,0,0,0],duo:[1,1,0,0],four:[1,1,1,1]};
 let G,mode='ai',sel=-1,pow=false,pend=null,busy=false,tick=0,turnBy=0,zoom=1,seen=0;
-const store={get:k=>{try{return localStorage.getItem('ms-'+k)??(k==='nick'?localStorage.getItem('hs-nick'):null)}catch{return null}},set:(k,v)=>{try{v===null?localStorage.removeItem('ms-'+k):localStorage.setItem('ms-'+k,v)}catch{}}};
+// Name, einfache Bedienung und Tipps gelten für beide Spiele
+const store={get:k=>{try{const o=k=>localStorage.getItem(k);return/^(nick|easy|tips)$/.test(k)?o('hs-'+k)??o('ms-'+k):o('ms-'+k)}catch{return null}},set:(k,v)=>{try{const n=(/^(nick|easy|tips)$/.test(k)?'hs-':'ms-')+k;v===null?localStorage.removeItem(n):localStorage.setItem(n,v)}catch{}}};
 const S=()=>G.st[G.st.length-1],over=()=>G.end??(G.end=result(S(),G.keys)||''),pw=(m,v)=>POW[ty(v)][m.w-1];
 let easy=store.get('easy')==='1',tips=store.get('tips')==='1';
 // Tipps: am Gerät eigener Schalter, online eine Einstellung der Partie
@@ -432,10 +433,10 @@ $('board').onclick=e=>{if(busy)return;const b=e.target.closest('.sq');if(easy&&m
 function frame(){const at=runAt(),qs=sel<0||!mine()?[]:[sel,...moves().filter(m=>m.f===sel).flatMap(m=>m.aim)].map(at);if(qs.length<2)return zoomTo(1,.5,.5);
  const xs=qs.map(q=>q[0]),ys=qs.map(q=>q[1]),a=Math.min(...xs),b=Math.max(...xs)+1,c=Math.min(...ys),d=Math.max(...ys)+1;zoomTo(Math.min(2.6,Math.max(1,W/(Math.max(b-a,d-c)+1))),(a+b)/2/W,(c+d)/2/W)}
 function zoomTo(z,x,y){const o=$('zoom'),w=$('wrap');zoom=z;w.style.width=z*100+'%';$('zb').textContent=z<1.5?'Vergrößern':z<2?'Noch größer':'Ganzes Brett';o.scrollLeft=x*w.clientWidth-o.clientWidth/2;o.scrollTop=y*w.clientHeight-o.clientHeight/2}
-$('ez').onclick=()=>{easy=!easy;store.set('easy',easy?'1':null);pend=null;pow=false;draw();lobby();if(easy)frame();else zoomTo(1,.5,.5)};
+$('ez').onclick=()=>{easy=!easy;store.set('easy',easy?'1':'0');pend=null;pow=false;draw();lobby();if(easy)frame();else zoomTo(1,.5,.5)};
 $('other').onclick=()=>{sel=-1;pend=null;pow=false;draw();frame()};
 $('ok2').onclick=()=>{const m=$('ok2').alt;if(m&&mine()&&moves().includes(m))play(m)};
-$('tips').onchange=e=>{tips=e.target.checked;store.set('tips',tips?'1':null);draw()};
+$('tips').onchange=e=>{tips=e.target.checked;store.set('tips',tips?'1':'0');draw()};
 $('tip').onclick=async()=>{if(!mine()||!tipOk())return;const b=$('tip'),s=S();b.disabled=true;b.textContent='Denkt nach …';const m=await mind(s,3,G.keys,1500);b.disabled=false;b.textContent='Tipp geben';if(!m||s!==S()||!mine()||!tipOk())return;const x=enc(m);sel=m.f;pow=false;pend=moves().find(q=>enc(q)===x);draw();frame()};
 $('ok').onclick=()=>{if(pend&&mine()&&moves().includes(pend))play(pend)};
 $('info').onclick=e=>{const w=+e.target.closest('[data-w]')?.dataset.w;if(!w)return;pend=null;const s=S();if(G.demo&&lvl(s.b[sel])!==w){const b=s.b.slice();b[sel]=b[sel]&31|w<<5;G.st[G.st.length-1]={...s,b};G.lg=null;pow=moves().some(m=>m.f===sel&&m.w)}else pow=!pow;draw();const r=$('zoom').getBoundingClientRect();if(r.top<0)$('zoom').scrollIntoView({block:'start'})};
