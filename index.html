@@ -49,6 +49,7 @@ header{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}header p{co
 #bar{margin-top:16px}.sq.can{background:#ffe680}.sq.pend{background:#ffd42a}.sq.pend::after{animation:pu .7s infinite alternate}@keyframes pu{to{transform:scale(1.18)}}
 .easy{font-size:20px}.easy .btn,.easy .pb,.easy .tip,.easy label,.easy #nick,.easy #join,.easy #log,.easy .nav strong{font-size:20px}.easy .btn{min-height:58px}.easy #msg{font-size:34px}.easy .hint{font-size:23px;line-height:1.3}.easy #how,.easy #heroes p{font-size:19px}.easy #ask .three button{font-size:16px}
 .easy #bar{position:sticky;bottom:0;z-index:5;background:var(--bg);padding:8px 0}.easy .sq.go::after{inset:30%}.easy .sq.go.x::after{inset:3%;border-width:6px}
+#nrm{grid-column:1/-1;margin-top:8px;max-width:70ch}.easy #nrm p{font-size:19px}body:not(.norm) #nrm,.norm #six,.norm #demo{display:none}#art{margin-bottom:12px}.lvh{margin:0 0 6px}
 .sq.shd::before{content:"";position:absolute;inset:3%;border-radius:50%;border:4px solid #16121f;background:#ffd42a99}
 aside{display:grid;gap:14px}
 .card{background:var(--card);border:3px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:10px}
@@ -58,14 +59,14 @@ aside{display:grid;gap:14px}
 </style>
 <style>.nav{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}.nav a{display:grid;gap:2px;align-content:center;min-height:56px;padding:6px 12px;text-align:center;text-decoration:none;color:var(--ink);background:var(--card);border:3px solid var(--line);border-radius:8px;line-height:1.2}.nav strong{font-size:18px}.nav span{font-size:14px;color:var(--mute)}.nav a[aria-current]{background:#d9202b;color:#fff}.nav a[aria-current] span{color:#fff}.nav a:focus-visible{outline:3px solid #d9202b;outline-offset:2px}
 </style>
-<main><nav class="nav" aria-label="Spiel wählen"><a href="./" aria-current="page"><strong>1 gegen 1</strong><span>Klassisches Brett</span></a><a href="2v2/"><strong>2 gegen 2</strong><span>Brett mit Mauern</span></a></nav><header><h1>Heldenschach</h1><p>Wer schlägt, wählt eine von drei Superkräften.</p><button class="btn" id="ez" aria-pressed="false">Einfache Bedienung</button><label class="ck" id="tl" hidden><input type="checkbox" id="tips">Tipps vom Computer</label></header>
+<main><nav class="nav" aria-label="Spiel wählen"><a href="./" aria-current="page"><strong>1 gegen 1</strong><span>Kleines Brett</span></a><a href="2v2/"><strong>2 gegen 2</strong><span>Brett mit Mauern</span></a></nav><header><h1>Heldenschach</h1><p id="sub">Wer schlägt, wählt eine von drei Superkräften.</p><button class="btn" id="ez" aria-pressed="false">Einfache Bedienung</button><label class="ck" id="tl" hidden><input type="checkbox" id="tips">Tipps vom Computer</label></header>
 <div id="left"><h2 id="msg" aria-live="polite">Weiß am Zug</h2><div id="wrap"><div id="board" role="group" aria-label="Schachbrett"></div><svg id="fx" viewBox="0 0 8 8" aria-hidden="true"></svg><div id="ask" hidden></div></div>
 <div class="row" id="bar" hidden><button class="btn hot" id="ok" hidden>Zug ausführen</button><button class="btn hot" id="ok2" hidden></button><button class="btn" id="other" hidden>Andere Figur</button><button class="btn" id="tip" hidden>Tipp geben</button></div>
 <div id="hero"><div id="info" aria-live="polite"></div></div></div>
 <aside>
 <section class="card">
 <div class="row"><button class="btn" id="undo">Zurück</button><button class="btn" id="new">Neues Spiel</button><button class="btn" id="demo">Kräfte ausprobieren</button></div></section>
-<section class="card"><h2>Spielart</h2><div class="row" id="opp"></div><div id="lv"></div></section>
+<section class="card"><h2>Spielart</h2><p class="lvh" id="arth"><strong>Regeln</strong></p><div class="row" id="art"></div><p class="lvh"><strong>Gegner</strong></p><div class="row" id="opp"></div><div id="lv"></div></section>
 <section class="card" id="net" hidden><h2>Online 1 gegen 1</h2><div id="netbody"></div></section>
 <style>
 #log{max-height:150px;overflow-y:auto;margin:0;padding-left:34px;font-size:15px}#log:empty::after{content:"Noch kein Zug.";margin-left:-34px;color:var(--mute)}
@@ -77,6 +78,7 @@ aside{display:grid;gap:14px}
 #how{max-width:70ch;margin-top:8px}#heroes li{display:grid;gap:8px;align-content:start;background:var(--card);border:3px solid var(--line);border-radius:10px;padding:12px}#heroes div{display:grid;grid-template-columns:56px 1fr;gap:10px;align-items:center}
 #heroes svg{width:56px;height:56px;background:#4db4e6;border-radius:6px}h3{margin:0;font:700 20px/1.2 Barlow,system-ui,sans-serif}#heroes p{color:var(--mute);font-size:15px;line-height:1.35}#heroes strong{color:var(--ink)}
 </style>
+<section id="nrm"><h2>Normales Schach</h2><p>Es gelten die üblichen Regeln mit Rochade, En passant und Umwandlung des Bauern. Remis ist es bei Patt, wenn dieselbe Stellung zum dritten Mal vorkommt, nach 50 Zügen ohne Schlagen und Bauernzug und wenn das Material für kein Matt mehr reicht.</p></section>
 <section id="six"><h2>Sechs Helden, achtzehn Kräfte</h2><p id="how">Nach jedem normalen Treffer wählst du frei eine der drei Kräfte. Grüner Umhang und ein Gürtelpunkt heißt Kraft 1, orange und zwei Punkte Kraft 2, rot und drei Punkte Kraft 3. Nach dem Einsatz ist der Umhang weg, der nächste Treffer bringt eine neue Wahl. Der König startet mit Kraft 1. Superkräfte treffen nie den König.</p><ul id="heroes"></ul></section></main>
 <style>
 #wrap{--n:8}#run{position:absolute;inset:0;pointer-events:none;overflow:hidden}.rn{position:absolute;left:0;top:0;width:calc(100%/var(--n));height:calc(100%/var(--n));will-change:transform}.rn div{position:absolute;inset:0;transform-origin:50% 92%}.rn svg{position:absolute;inset:1%;width:98%;height:98%}.hid>svg{visibility:hidden}
@@ -102,7 +104,9 @@ const BON=[0,[0,12,25,55],[0,20,50,80],[0,10,60,85],[0,10,70,110],[0,40,100,200]
 const ND=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]],BD=[[1,1],[1,-1],[-1,1],[-1,-1]],RD=[[1,0],[-1,0],[0,1],[0,-1]],KD=[...BD,...RD];
 const at=(s,d)=>{const x=(s&7)+d[0],y=(s>>3)+d[1];return x<0||x>7||y<0||y>7?-1:y*8+x};
 const ty=p=>p&7,co=p=>p&8,lvl=p=>p>>4;
-function start(){const b=new Int8Array(64);[T,N,B,Q,K,B,N,T].forEach((t,i)=>{b[i]=t|8;b[8+i]=P|8;b[48+i]=P;b[56+i]=t});b[4]|=16;b[60]|=16;return{b,s:0,cr:15,ep:-1,h:0,sh:[]}}
+// NORMAL: gewöhnliches Schach ohne Umhänge und Superkräfte
+let NORMAL=false;
+function start(){const b=new Int8Array(64);[T,N,B,Q,K,B,N,T].forEach((t,i)=>{b[i]=t|8;b[8+i]=P|8;b[48+i]=P;b[56+i]=t});if(!NORMAL){b[4]|=16;b[60]|=16}return{b,s:0,cr:15,ep:-1,h:0,sh:[]}}
 // Einzelschritte von Springer, König, Bauer
 function steps(b,s,t,c){const o=[];if(t===P){const f=c?1:-1,a=at(s,[0,f]);if(a>=0&&!b[a])o.push(a);for(const x of[-1,1]){const q=at(s,[x,f]);if(q>=0&&b[q]&&co(b[q])!==c)o.push(q)}}
  else for(const d of t===N?ND:KD){const q=at(s,d);if(q>=0&&(!b[q]||co(b[q])!==c))o.push(q)}return o}
@@ -154,19 +158,21 @@ function pseudo(S,capsOnly){const{b,s:c}=S,o=[];
   if(lvl(p))powers(S,f,push)}
  return o}
 const CR={0:7,7:11,4:3,56:13,63:14,60:12};
-const picks=m=>m.k!=='p'&&m.caps.length>0&&!m.pr; // Treffer ohne Kraft: Spieler wählt neue Kraft
+const picks=m=>!NORMAL&&m.k!=='p'&&m.caps.length>0&&!m.pr; // Treffer ohne Kraft: Spieler wählt neue Kraft
 function make(S,m){const b=S.b.slice();let p=b[m.f],l=lvl(p),cr=S.cr;const pawn=ty(p)===P;
  for(const q of m.t===m.f?m.caps:[m.f,...m.caps])if(q in CR)cr&=CR[q];
- if(m.k==='p')l=0;else if(m.caps.length)l=m.g||3;
+ if(NORMAL||m.k==='p')l=0;else if(m.caps.length)l=m.g||3;
  for(const q of m.caps)b[q]=0;
  b[m.f]=0;b[m.t]=m.pr?m.pr|S.s:(p&15)|l<<4; // Umwandlung: neue Figur startet ohne Umhang
  if(m.k==='castle'){const r=S.s?0:56,k=m.t>m.f;b[k?r+5:r+3]=b[k?r+7:r];b[k?r+7:r]=0}
  return{b,s:S.s^8,cr,ep:m.k==='two'?(m.f+m.t)/2:-1,h:m.caps.length||pawn?0:S.h+1,sh:m.sh||[]}}
 function legal(S,capsOnly){return pseudo(S,capsOnly).filter(m=>!inCheck(make(S,m),S.s))}
-const key=S=>S.b.join()+S.s+S.cr+','+S.ep+','+S.sh;
+// Im normalen Schach zählt En passant für die Wiederholung nur, wenn es wirklich möglich ist
+const key=S=>S.b.join()+S.s+S.cr+','+(NORMAL&&S.ep>=0&&!legal(S).some(m=>m.k==='ep')?-1:S.ep)+','+S.sh;
 function result(S,keys){if(!legal(S).length)return inCheck(S)?'mate':'stale';if(S.h>=100)return'fifty';
  if(keys&&keys.filter(k=>k===key(S)).length>2)return'rep';
- const a=[...S.b].filter(p=>p&&ty(p)!==K);return!a.length||a.length===1&&(ty(a[0])===N||ty(a[0])===B)?'mat':null}
+ const a=[...S.b].filter(p=>p&&ty(p)!==K);if(NORMAL&&a.length&&a.every(p=>ty(p)===B)){const f=new Set();S.b.forEach((p,i)=>{if(ty(p)===B)f.add((i>>3)+i&1)});if(f.size===1)return'mat'}
+ return!a.length||a.length===1&&(ty(a[0])===N||ty(a[0])===B)?'mat':null}
 function score(S){let v=0;for(let i=0;i<64;i++){const p=S.b[i];if(!p)continue;const t=ty(p),c=co(p),x=i&7,y=c?7-(i>>3):i>>3,ce=3.5-Math.max(Math.abs(x-3.5),Math.abs(y-3.5));
   let w=VAL[t]+BON[t][lvl(p)];if(t===P)w+=(6-y)*7+ce*4;else if(t===K)w-=ce*8-(y===7?12:0);else w+=ce*(t===Q?2:8)+(y===7?-8:0);v+=c===S.s?w:-w}return v}
 // Übertragung: Zug als kurzer Text; beim Empfang wird er nur angenommen, wenn er regelgerecht ist
@@ -218,7 +224,7 @@ const BOTH={safe:(X,s)=>!attacked(X.b,kingAt(X.b,s),s^8),skip:S=>({...S,s:S.s^8,
   for(let i=0;i<64;i++){const p=b[i],y=p&7;if(!p||y===K)continue;const c=p>>3&1,e=k[c^1],o=k[c],d=Math.max(Math.abs((i&7)-(e&7)),Math.abs((i>>3)-(e>>3)));let w=0;if(y===P){if(Math.max(Math.abs((i&7)-(o&7)),Math.abs((i>>3)-(o>>3)))<2)w=10}else w=d<4?(4-d)*(y===Q?9:5):0;t+=c===me?w:-w}return v+t},
  // Nach einem Treffer: neue Superkraft wählen
  finish(S,m,level,until){if(!m||!picks(m))return m;let top=-1e9,o=m;limitAt=Math.max(until,Date.now())+(level>2?900:0);for(const g of[3,1,2]){const c={...m,g},X=make(S,c);let hit=0;powers({...X,s:S.s},m.t,x=>{hit=Math.max(hit,x.caps.reduce((n,q)=>n+VAL[ty(X.b[q])],0))});let v=BON[ty(X.b[m.t])][g]+hit*.3+(level<3?Math.random()*40:0);if(level>2)try{v=v*.3-seek(X,level>3?3:2,-1e6,1e6,1)}catch(x){if(x!==STOP)throw x;break}if(v>top){top=v;o=c}}return o}};
-BOTH.rule=v=>{WEIT=v};BOTH.now=()=>WEIT;
+BOTH.rule=v=>{[WEIT,NORMAL]=v};BOTH.now=()=>[WEIT,NORMAL];
 </script>
 <script>
 {
@@ -251,7 +257,10 @@ const S=()=>G.st[G.st.length-1];
 let easy=store.get('easy')==='1',tips=store.get('tips')==='1',pend=null; // pend: gewählter, noch nicht bestätigter Zug (alle Züge auf dieses Ziel)
 const tipOk=()=>easy&&(opp===3?!!net.d?.tips:tips);
 function clear(){sel=-1;pow=0;pend=null;$('ask').hidden=true;$('fx').innerHTML='';stopRun()}
-function fresh(st){WEIT=true;G={st:[st||start()],mv:[],log:[],demo:!!st};busy=false;tick++;clear();draw()}
+let norm=store.get('norm')==='1'; // Wahl für neue Partien; NORMAL gilt für die laufende
+const WAY=['','Zieht ein Feld nach vorn, beim ersten Zug auch zwei. Schlägt schräg nach vorn.','Springt zwei Felder gerade und eins zur Seite, auch über andere Figuren.','Zieht schräg, beliebig weit.','Zieht gerade, beliebig weit.','Zieht gerade oder schräg, beliebig weit.','Zieht ein Feld in jede Richtung. Bei der Rochade zieht er zwei Felder auf den Turm zu.'];
+function setNorm(v){norm=v;store.set('norm',v?'1':null)}
+function fresh(st){WEIT=true;NORMAL=!st&&norm;G={st:[st||start()],mv:[],log:[],demo:!!st};busy=false;tick++;clear();draw()}
 function demo(){const b=new Int8Array(64),H=48,one=16,two=32;
  Object.entries({g1:K|H,d5:Q|H,e6:P|8,e5:N|8,a1:T|two,c1:B|two,b1:N|H,c4:P|one,b2:P,e3:P,f2:P,g2:P,h2:P,g8:K|8|16,a7:P|8,b7:P|8,d6:P|8,f7:P|8,g7:P|8,h6:P|8,a8:T|8,f8:T|8,e7:Q|8}).forEach(([s,p])=>b[(8-s[1])*8+'abcdefgh'.indexOf(s[0])]=p);fresh({b,s:0,cr:0,ep:-1,h:0,sh:[]})}
 const over=()=>result(S(),G.st.map(key));
@@ -290,8 +299,9 @@ async function online(){const id=++net.try;Object.assign(net,{menu:false,full:nu
 function leave(forget){if(net.ref)net.ref.off('value',net.cb);Object.assign(net,{ref:null,cb:null,id:null,d:null,full:null,sending:0});if(forget){store.set('game',null);if(location.hash)history.replaceState(null,'',location.pathname+location.search)}}
 function menu(note=''){leave(true);fresh();net.menu=true;net.note=note;lobby()}
 function enter(id){leave(false);Object.assign(net,{id,menu:false,note:'Lade Partie …'});store.set('game',id);G={st:[start()],mv:[],log:[],n:0};clear();lobby();draw();
- net.ref=room(id);net.cb=net.ref.on('value',s=>{if(net.id!==id)return;const d=s.val()?.state;if(!d)return menu('Diese Partie wurde beendet.');if(d.r!==2&&d.r!==RV)return menu('Diese Partie läuft mit einer anderen Spielversion. Bitte ladet beide die Seite neu.');sync(d)},e=>{const n=why(e);menu(n)})}
-function sync(d){WEIT=d.r>2; // Partien mit Regelversion 2 behalten die frühere Flucht
+ net.ref=room(id);net.cb=net.ref.on('value',s=>{if(net.id!==id)return;const d=s.val()?.state;if(!d)return menu('Diese Partie wurde beendet.');if(d.r!==2&&d.r!==RV&&d.r!==4)return menu('Diese Partie läuft mit einer anderen Spielversion. Bitte ladet beide die Seite neu.');sync(d)},e=>{const n=why(e);menu(n)})}
+function sync(d){WEIT=d.r>2;NORMAL=d.r===4; // Regelversion 4: normales Schach
+  // Partien mit Regelversion 2 behalten die frühere Flucht
  const same=G.n===d.n,mv=String(d.mv||'').split(' ').filter(Boolean);
  if(same&&mv.length<G.mv.length&&net.sending){net.d=d;return}
  net.d=d;net.note=myCol()<0?'Dieser Platz wurde auf einem anderen Gerät übernommen.':'';
@@ -306,7 +316,7 @@ async function save(p){const id=net.id;if(p.mv)p.mv=p.mv.join(' ');else if('mv'i
  catch(e){if(net.id!==id)return;net.sending=0;try{const s=await room(id).once('value');if(s.val()?.state)sync(s.val().state)}catch{}net.note='Nicht gespeichert. '+why(e);lobby()}}
 async function host(){store.set('nick',nick());net.note='Eröffne …';lobby();
  try{let id,s;do{id=rnd(5).map(x=>ABC[x%ABC.length]).join('');s=await limit(room(id).once('value'))}while(s.exists());
-  await limit(room(id).set({seq:1000,joined:false,createdAt:Date.now(),state:{r:RV,w:me,b:'',wn:nick(),bn:'',n:1,mv:'',end:'',up:Date.now()}}));if(opp===3)enter(id)}catch(e){fail(e)}}
+  await limit(room(id).set({seq:1000,joined:false,createdAt:Date.now(),state:{r:norm?4:RV,w:me,b:'',wn:nick(),bn:'',n:1,mv:'',end:'',up:Date.now()}}));if(opp===3)enter(id)}catch(e){fail(e)}}
 async function join(id){store.set('nick',nick());net.note='Trete bei …';lobby();
  try{const s=await limit(room(id).once('value')),d=s.val()?.state;if(!d&&(await limit(db.ref('rooms/MS-'+id).once('value'))).exists()){location.href='2v2/#'+id;return}if(!d)return menu('Zu diesem Code gibt es keine Partie.');
   if(d.w===me||d.b===me)return enter(id);
@@ -315,15 +325,15 @@ async function join(id){store.set('nick',nick());net.note='Trete bei …';lobby(
   else net.full={id,d};
   net.note='';net.menu=true;lobby()}catch(e){net.menu=true;fail(e)}}
 async function seat(c){const{id}=net.full;try{await limit(room(id).update({'state/up':Date.now(),['state/'+c]:me}));enter(id)}catch(e){fail(e)}}
-async function invite(){const u=link(),text=`Spiel Heldenschach mit mir! ${u?u:'Code: '+net.id}`;
- try{if(navigator.share){await navigator.share({title:'Heldenschach',text});return}await navigator.clipboard.writeText(text);net.said='Kopiert. Jetzt in eine Nachricht einfügen.'}catch(e){if(e?.name==='AbortError')return;net.said='Teilen ging nicht. Nenne einfach den Code.'}lobby()}
+async function invite(){const u=link(),text=`Spiel ${NORMAL?'Schach':'Heldenschach'} mit mir! ${u?u:'Code: '+net.id}`;
+ try{if(navigator.share){await navigator.share({title:NORMAL?'Schach':'Heldenschach',text});return}await navigator.clipboard.writeText(text);net.said='Kopiert. Jetzt in eine Nachricht einfügen.'}catch(e){if(e?.name==='AbortError')return;net.said='Teilen ging nicht. Nenne einfach den Code.'}lobby()}
 function lobby(){const L=$('net');L.hidden=opp!==3;document.body.classList.toggle('lob',opp===3&&!net.d?.b);if(opp!==3)return;const d=net.d,btn=(a,t,x='')=>`<button class="btn ${x}" data-a="${a}">${t}</button>`;let h='';
  if(net.id&&d){const c=myCol(),done=d.end||G.mv.length&&over();
-  h=(net.on?'':'<p role="status"><strong>Gerade offline.</strong> Lass die Seite offen, dein Zug wird automatisch nachgesendet.</p>')+(!d.b?`<p><strong>Warte auf Mitspieler …</strong> Schick die Einladung oder nenne diesen Code:</p><p id="code">${net.id}</p><div class="row">${btn('invite','Einladung teilen','hot')}${btn('drop','Abbrechen')}</div>${net.said?`<p role="status">${net.said}</p>`:''}`
-  :`<p><strong>${esc(d.wn)}</strong> (Weiß) gegen <strong>${esc(d.bn)}</strong> (Schwarz)</p><label class="ck"><input type="checkbox" id="tipnet" ${d.tips?'checked':''} ${c<0?'disabled':''}>Tipps vom Computer erlauben (bei einfacher Bedienung, für beide)</label><p>Code ${net.id}</p><div class="row">${c<0?'':done?btn('again','Revanche','hot'):btn('resign',net.sure?'Wirklich aufgeben?':'Aufgeben')}${btn('lobby',done?'Partie verlassen':'Andere Partie')}</div>`)}
+  h=(net.on?'':'<p role="status"><strong>Gerade offline.</strong> Lass die Seite offen, dein Zug wird automatisch nachgesendet.</p>')+(!d.b?`<p><strong>Warte auf Mitspieler …</strong> Schick die Einladung oder nenne diesen Code:</p><p>Regeln: ${NORMAL?'Normales Schach':'Mit Superkräften'}</p><p id="code">${net.id}</p><div class="row">${btn('invite','Einladung teilen','hot')}${btn('drop','Abbrechen')}</div>${net.said?`<p role="status">${net.said}</p>`:''}`
+  :`<p><strong>${esc(d.wn)}</strong> (Weiß) gegen <strong>${esc(d.bn)}</strong> (Schwarz)</p><label class="ck"><input type="checkbox" id="tipnet" ${d.tips?'checked':''} ${c<0?'disabled':''}>Tipps vom Computer erlauben (bei einfacher Bedienung, für beide)</label><p>${NORMAL?'Normales Schach':'Mit Superkräften'} · Code ${net.id}</p><div class="row">${c<0?'':done?btn('again','Revanche','hot'):btn('resign',net.sure?'Wirklich aufgeben?':'Aufgeben')}${btn('lobby',done?'Partie verlassen':'Andere Partie')}</div>`)}
  else if(net.full){const f=net.full.d;h=`<p>Hier spielen schon <strong>${esc(f.wn)}</strong> und <strong>${esc(f.bn)}</strong>. Bist du einer davon und hast das Gerät gewechselt?</p><div class="row">${btn('w','Ich bin '+esc(f.wn))}${btn('b','Ich bin '+esc(f.bn))}</div>${btn('back','Zurück')}`}
  else if(net.menu){const inv=clean(location.hash.slice(1));
-  h=`<label for="nick">Dein Name</label><input id="nick" maxlength="16" autocomplete="nickname" value="${esc($('nick')?.value??store.get('nick')??'')}">`+(inv.length===5?'':btn('host','Neue Partie eröffnen','hot'))+
+  h=`<label for="nick">Dein Name</label><input id="nick" maxlength="16" autocomplete="nickname" value="${esc($('nick')?.value??store.get('nick')??'')}">`+(inv.length===5?'':`<p class="lvh"><strong>Regeln</strong></p><div class="row">${artRow(norm)}</div>`+btn('host','Neue Partie eröffnen','hot'))+
   `<label for="join">${inv.length===5?'Du bist eingeladen. Code der Partie':'Oder Code eingeben'}</label><div id="jr"><input id="join" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="z. B. K7MPX" value="${esc($('join')?.value||(inv.length===5?inv:''))}">${btn('join','Beitreten',inv.length===5?'hot':'')}</div>`}
  const f=document.activeElement?.id,keep=(f==='nick'||f==='join')&&$(f).selectionStart;
  $('netbody').innerHTML=(net.note?`<p role="status"><strong>${net.note}</strong></p>`:'')+h+(!h&&net.note&&!net.note.endsWith('…')?btn('retry','Erneut verbinden'):'');
@@ -332,10 +342,10 @@ const goJoin=()=>{const c=clean($('join').value);if(c.length<5){net.note='Der Co
 $('net').onchange=e=>{if(e.target.id==='tipnet')save({tips:e.target.checked})};
 $('net').onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='join')goJoin()};
 $('net').onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;const d=net.d;if(a!=='resign')net.sure=false;if(a!=='invite')net.said='';
- if(a==='host')host();else if(a==='join')goJoin();else if(a==='w'||a==='b')seat(a);else if(a==='retry')online();else if(a==='invite')invite();else if(a==='lobby')sure(running(),()=>menu());else if(a==='back')menu();
+ if(a==='art0'||a==='art1'){setNorm(a==='art1');fresh();lobby()}else if(a==='host')host();else if(a==='join')goJoin();else if(a==='w'||a==='b')seat(a);else if(a==='retry')online();else if(a==='invite')invite();else if(a==='lobby')sure(running(),()=>menu());else if(a==='back')menu();
  else if(a==='drop'){const r=room(net.id);menu();r.remove().catch(()=>{})}
  else if(a==='resign'){if(!net.sure){net.sure=true;return lobby()}net.sure=false;save({end:myCol()?'b':'w'})}
- else if(a==='again')save({r:RV,w:d.b,b:d.w,wn:d.bn,bn:d.wn,n:d.n+1,mv:null,end:''})};
+ else if(a==='again')save({r:d.r===4?4:RV,w:d.b,b:d.w,wn:d.bn,bn:d.wn,n:d.n+1,mv:null,end:''})};
 window.addEventListener('hashchange',()=>{const c=clean(location.hash.slice(1));if(c.length===5&&c!==net.id){if(opp!==3){opp=3;store.set('opp',3)}leave(false);fresh();online()}});
 /* ---------- Spiel ---------- */
 const runAt=()=>opp===3&&myCol()===8?q=>[7-(q&7),7-(q>>3)]:q=>[q&7,q>>3],runPic=piece;
@@ -377,7 +387,8 @@ const levelRow=(now,attr)=>`<p class="lvh"><strong>Stärke des Computers</strong
 const locked=()=>busy||opp===3&&(!net.d||!net.d.b||!!net.d.end||net.sending||S().s!==myCol()||net.note.startsWith('Die Partie enthält'));
 // Im Schach kann diese Figur nur noch mit ihrer Superkraft retten: Kraft gleich auswählen
 const only=q=>{if(easy||busy||over()||locked()||!inCheck(S()))return 0;const l=legal(S()).filter(m=>m.f===q);return l.length&&l.every(isP)?l[0].w:0};
-function draw(){if(opp!==3&&!G.demo)store.set('local',JSON.stringify({r:RV,opp,mv:G.mv.map(enc)}));const s=S(),b=s.b,end=over(),chk=inCheck(s),on=opp===3,flip=on&&myCol()===8,all=end?[]:legal(s),ms=locked()?[]:all,mine=ms.filter(m=>m.f===sel),last=G.mv[G.mv.length-1];
+const artRow=n=>[[0,'Mit Superkräften'],[1,'Normales Schach']].map(([v,t])=>`<button class="btn" data-a="art${v}" aria-pressed="${!!v===n}">${t}</button>`).join('');
+function draw(){if(opp!==3&&!G.demo)store.set('local',JSON.stringify({r:RV,k:NORMAL?1:0,opp,mv:G.mv.map(enc)}));const s=S(),b=s.b,end=over(),chk=inCheck(s),on=opp===3,flip=on&&myCol()===8,all=end?[]:legal(s),ms=locked()?[]:all,mine=ms.filter(m=>m.f===sel),last=G.mv[G.mv.length-1];
  const foc=document.activeElement?.dataset?.i;
  $('board').innerHTML=[...b].map((_,n)=>{const i=flip?63-n:n,p=b[i],g=mine.find(m=>fits(m,i)),land=g&&isP(g)&&g.t===i&&!g.caps.includes(i),c=['sq',((i>>3)+i)&1?'dk':'',i===sel?'sel':'',last&&(i===last.f||i===last.t)?'last':'',chk&&ty(p)===K&&co(p)===s.s?'chk':'',g?'go':'',g&&isP(g)?'pw':'',pend?.some(m=>m.aim.includes(i))?'pend':'',easy&&!pend&&sel<0&&ms.some(m=>m.f===i)?'can':'',g&&b[i]?'x':'',s.sh.includes(i)?'shd':'',RUN?.hide.includes(i)?'hid':'',chk&&ms.some(m=>m.f===i)?'res':''].join(' ');
   return `<button class="${c}" data-i="${i}" aria-label="${sqn(i)}${p?' '+NAME[ty(p)]+(co(p)?' Schwarz':' Weiß')+(lvl(p)?' mit Kraft '+lvl(p)+' '+POW[ty(p)][lvl(p)-1][0]:'')+(s.sh.includes(i)?', geschützt':''):' leer'}${g?', Ziel':''}">${n%8?'':`<i>${8-(i>>3)}</i>`}${n>55?`<i class="f">${'abcdefgh'[i&7]}</i>`:''}${p?piece(p):''}${land&&g.w===3&&g.caps.length&&ty(b[sel])===Q?`<b>${g.caps.length}×</b>`:''}</button>`}).join('');
@@ -393,9 +404,10 @@ function draw(){if(opp!==3&&!G.demo)store.set('local',JSON.stringify({r:RV,opp,m
  const nrm=pend?.filter(m=>!isP(m))||[],sup=pend?.filter(isP)||[],pn=m=>'Superkraft: '+POW[ty(b[m.f])][m.w-1][0];
  $('ok').hidden=!nrm.length;$('ok2').hidden=!sup.length;if(sup.length)$('ok2').textContent=pn(sup[0]);$('other').hidden=!easy||sel<0;$('tip').hidden=!tipOk()||!ms.length||!!pend;$('bar').hidden=[...$('bar').children].every(e=>e.hidden);
  $('tl').hidden=!easy||on;$('tips').checked=tips;$('ez').setAttribute('aria-pressed',easy);document.body.classList.toggle('easy',easy);
- $('info').innerHTML=(chk&&!end&&!busy?rescue(all,b,ms.length):'')+(easy&&ms.length?`<p class="hint"><strong>${pend?'3. Tippe auf den roten Knopf.':mine.length?'2. Tippe auf ein markiertes Ziel.':'1. Tippe auf eine helle Figur.'}</strong></p>`:'')+(!p?news.join('')||tip(K|16|s.s,'Tippe eine Figur an.','Dann siehst du ihre drei Superkräfte.'):`<div class="tip">${piece(p)}<div><strong>${NAME[t]} – ${L?'Kraft '+L+': '+POW[t][L-1][0]:'noch ohne Umhang'}</strong><br>${pow?(t===Q&&pow===3?'Wähle ein rotes Feld. Die Zahl zeigt, wie viele Gegner es trifft.':'Wähle ein rotes Ziel.'):G.demo&&co(p)===s.s?'Zum Ausprobieren: Tippe auf eine beliebige Kraft.':L?'Nach dem Einsatz ist der Umhang weg.':'Schlägt sie eine Figur, wählst du eine dieser Kräfte.'}</div></div>`+
+ $('info').innerHTML=(chk&&!end&&!busy?rescue(all,b,ms.length):'')+(easy&&ms.length?`<p class="hint"><strong>${pend?'3. Tippe auf den roten Knopf.':mine.length?'2. Tippe auf ein markiertes Ziel.':'1. Tippe auf eine helle Figur.'}</strong></p>`:'')+(!p?news.join('')||tip(K|(NORMAL?0:16)|s.s,'Tippe eine Figur an.',NORMAL?'Dann siehst du, wohin sie ziehen darf.':'Dann siehst du ihre drei Superkräfte.'):NORMAL?tip(p,NAME[t]+'.',WAY[t]):`<div class="tip">${piece(p)}<div><strong>${NAME[t]} – ${L?'Kraft '+L+': '+POW[t][L-1][0]:'noch ohne Umhang'}</strong><br>${pow?(t===Q&&pow===3?'Wähle ein rotes Feld. Die Zahl zeigt, wie viele Gegner es trifft.':'Wähle ein rotes Ziel.'):G.demo&&co(p)===s.s?'Zum Ausprobieren: Tippe auf eine beliebige Kraft.':L?'Nach dem Einsatz ist der Umhang weg.':'Schlägt sie eine Figur, wählst du eine dieser Kräfte.'}</div></div>`+
   POW[t].map(([n,x],i)=>{const w=i+1,has=L===w,free=G.demo&&!end&&!locked()&&co(p)===s.s,can=mine.some(m=>isP(m)&&m.w===w);return `<button class="pb" data-w="${w}" ${can||free?'':'disabled'} aria-pressed="${pow===w}">${piece(t|co(p)|w<<4)}<span><strong>${w} ${n}</strong>${has&&co(p)===s.s&&!can&&ms.length?' (gerade kein Ziel)':''}<br>${x}</span></button>`}).join(''));
  $('undo').disabled=busy||on||G.st.length<2;$('new').disabled=$('demo').disabled=on;
+ document.body.classList.toggle('norm',NORMAL);$('sub').textContent=NORMAL?'Normales Schach ohne Superkräfte.':'Wer schlägt, wählt eine von drei Superkräften.';$('art').hidden=$('arth').hidden=on;$('art').innerHTML=artRow(NORMAL&&!G.demo||G.demo&&norm);
  $('opp').innerHTML=OPP.map(([v,n])=>`<button class="btn" id="opp${v}" data-v="${v}" aria-pressed="${opp===v}">${n}</button>`).join('');$('lv').hidden=opp!==1;$('lv').innerHTML=levelRow(LV,'data-lv="');
  const O=[];G.log.forEach((x,i)=>i%2?O[O.length-1]+=' · '+x:O.push(x));$('log').innerHTML=O.map(x=>`<li>${x}</li>`).join('');$('log').scrollTop=1e5}
 function fx(m,p){run(m,p);if(!isP(m)){$('fx').innerHTML='';return}const flip=opp===3&&myCol()===8,X=i=>(i&7)+.5,Y=i=>(i>>3)+.5,c=i=>X(i)+','+Y(i),ring=m.sh?.length>1||m.w===3&&ty(p)===Q;
@@ -418,6 +430,7 @@ function ask(h){const a=$('ask'),n=G.mv.length;a.innerHTML='<h2>Umwandeln in</h2
 function choose(m){const a=$('ask'),n=G.mv.length,p=S().b[m.f],t=ty(p);
  a.innerHTML=`<h2>Treffer! Wähle eine Kraft</h2><div class="three">${POW[t].map(([k,x],i)=>`<button data-g="${i+1}">${piece(p&15|(i+1)<<4)}<span><strong>${i+1} ${k}</strong><br>${x}</span></button>`).join('')}</div><button class="undo">Doch nicht schlagen</button>`;
  a.hidden=false;a.onclick=e=>{const b=e.target.closest('[data-g]');if(!b&&!e.target.closest('.undo'))return;a.hidden=true;if(b&&G.mv.length===n&&!locked())play({...m,g:+b.dataset.g})};a.querySelector('button').focus({preventScroll:true})}
+$('art').onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;const v=a==='art1';if(v===norm&&!G.demo)return;sure(running(),()=>{setNorm(v);fresh()})};
 $('ok').onclick=()=>{const h=pend?.filter(m=>!isP(m));if(h?.length&&!locked()&&!over())go(h)};
 $('ok2').onclick=()=>{const h=pend?.filter(isP);if(h?.length&&!locked()&&!over())go(h)};
 $('other').onclick=()=>{sel=-1;pow=0;pend=null;draw()};
@@ -437,7 +450,7 @@ function setMode(v){const was=opp;opp=v;tick++;store.set('opp',v);
  busy=false;fresh()}
 $('heroes').innerHTML=[1,2,3,4,5,6].map(t=>`<li><h3>${NAME[t]}</h3>${POW[t].map(([n,x],i)=>`<div>${piece(t|(i+1)<<4)}<p><strong>${i+1} ${n}</strong><br>${x}</p></div>`).join('')}</li>`).join('');
 const boot=d=>{if(d&&d.v===3){opp=d.opp===2?1:d.opp;G={st:d.st.map(s=>({...s,b:Int8Array.from(s.b)})),mv:d.mv,log:d.log,demo:d.demo};busy=!!opp&&opp<3&&S().s===8&&!over();draw();if(busy)think()}else{let d;try{d=JSON.parse(store.get('local'))}catch{}if(store.get('opp')==='3'||clean(location.hash.slice(1)).length===5){opp=3;fresh()}
- else if(d?.r===RV&&d.mv.length&&OPP.some(o=>o[0]===d.opp)){opp=d.opp;G={st:[start()],mv:[],log:[]};clear();for(const x of d.mv){const m=over()?null:dec(S(),x);if(!m)break;commit(m)}busy=!!opp&&S().s===8&&!over();draw();if(busy)think()}else{opp=1;fresh()}}
+ else if(d?.r===RV&&d.mv.length&&OPP.some(o=>o[0]===d.opp)){opp=d.opp;norm=NORMAL=!!d.k;G={st:[start()],mv:[],log:[]};clear();for(const x of d.mv){const m=over()?null:dec(S(),x);if(!m)break;commit(m)}busy=!!opp&&S().s===8&&!over();draw();if(busy)think()}else{opp=1;fresh()}}
  if(opp===3){fresh();online()}};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({v:3,opp,st:G.st.map(s=>({...s,b:[...s.b]})),mv:G.mv,log:G.log,demo:G.demo}));
 if(hot?.ready)hot.ready(boot);else boot(hot?.data);
